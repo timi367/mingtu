@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>双命途人格测评</title>
+    <style>
+        /* 全局基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 15px;
+        }
+        /* 页面容器 */
+        .page-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 30px 20px;
+            margin-bottom: 30px;
+        }
+        /* 页面通用标题 */
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+        /* 引导页样式 */
+        .start-desc {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #666;
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .start-btn {
+            display: block;
+            width: 100%;
+            height: 45px;
+            line-height: 45px;
+            text-align: center;
+            background-color: #409eff;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .start-btn:hover {
+            background-color: #66b1ff;
+        }
+        /* 答题页进度条 */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #ecf5ff;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #409eff;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+        .progress-text {
+            font-size: 14px;
+            color: #999;
+            text-align: right;
+            margin-bottom: 25px;
+        }
+        /* 题目样式 */
+        .question-title {
+            font-size: 17px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        /* 选项样式 */
+        .option-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-item {
+            padding: 15px 18px;
+            border: 1px solid #e4e7ed;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 15px;
+            color: #666;
+        }
+        .option-item:hover {
+            border-color: #c6e2ff;
+            background-color: #ecf5ff;
+        }
+        .option-item.selected {
+            border-color: #409eff;
+            background-color: #ecf5ff;
+            color: #409eff;
+        }
+        /* 答题按钮组 */
+        .quiz-btn-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        .quiz-btn {
+            width: 48%;
+            height: 42px;
+            line-height: 42px;
+            text-align: center;
+            border: 1px solid #e4e7ed;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .prev-btn {
+            color: #666;
+            background-color: #fff;
+        }
+        .prev-btn:hover {
+            border-color: #c6e2ff;
+            color: #409eff;
+        }
+        .next-btn {
+            color: #fff;
+            background-color: #409eff;
+            border-color: #409eff;
+        }
+        .next-btn:hover {
+            background-color: #66b1ff;
+        }
+        .submit-btn {
+            background-color: #67c23a;
+            border-color: #67c23a;
+        }
+        .submit-btn:hover {
+            background-color: #85ce61;
+        }
+        /* 结果页样式 */
+        .result-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .destiny-tag {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #fff;
+            margin: 0 5px 10px;
+        }
+        /* 命途配色 */
+        .destiny-tag.kaituozhan { background-color: #ff9500; } /* 开拓-活力橙 */
+        .destiny-tag.xuwu { background-color: #6a4c93; } /* 虚无-深空暗紫 */
+        .destiny-tag.cunhu { background-color: #0077b6; } /* 存护-深海蓝 */
+        .destiny-tag.xunlie { background-color: #d62828; } /* 巡猎-赤红 */
+        .destiny-tag.zhishi { background-color: #333; } /* 智识-墨黑 */
+        .destiny-tag.tongxie { background-color: #ff7eb6; } /* 同谐-暖粉 */
+        .destiny-tag.fengrao { background-color: #43aa8b; } /* 丰饶-嫩绿 */
+        .result-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-top: 10px;
+        }
+        .result-desc {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        /* QQ群入口 */
+        .group-section {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .group-qrcode {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 15px;
+            background-color: #f5f7fa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            border: 1px solid #eee;
+        }
+        .group-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .group-number {
+            font-size: 15px;
+            font-weight: 500;
+            color: #409eff;
+        }
+        /* 版权声明 */
+        .copyright {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            margin-top: auto;
+            padding: 10px 0;
+        }
+        /* 隐藏页面 */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 引导页 -->
+    <div class="page-container" id="startPage">
+        <h1 class="page-title">双命途人格测评</h1>
+        <p class="start-desc">
+            12道题，找到你的人生主命途与副命途<br>
+            帮你破解内耗根源，找到适合自己的人生路径
+        </p>
+        <button class="start-btn" onclick="startQuiz()">开始测评</button>
+    </div>
+
+    <!-- 答题页 -->
+    <div class="page-container hidden" id="quizPage">
+        <!-- 进度条 -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">1/12</div>
+        
+        <!-- 题目区域 -->
+        <h2 class="question-title" id="questionTitle">题目加载中...</h2>
+        <div class="option-list" id="optionList"></div>
+        
+        <!-- 按钮组 -->
+        <div class="quiz-btn-group">
+            <button class="quiz-btn prev-btn hidden" id="prevBtn" onclick="prevQuestion()">上一题</button>
+            <button class="quiz-btn next-btn" id="nextBtn" onclick="nextQuestion()">下一题</button>
+        </div>
+    </div>
+
+    <!-- 结果页 -->
+    <div class="page-container hidden" id="resultPage">
+        <div class="result-header">
+            <div id="destinyTags"></div>
+            <h2 class="result-title" id="resultTitle">你的双命途结果</h2>
+        </div>
+        <p class="result-desc" id="resultDesc">结果解读加载中...</p>
+        
+        <!-- QQ群入口 -->
+        <div class="group-section">
+            <div class="group-qrcode" id="groupQrcode">
+                <!-- 这里替换为你的QQ群二维码图片，示例：<img src="你的二维码链接" alt="QQ群二维码"> -->
+                QQ群二维码占位
+            </div>
+            <p class="group-desc">进群解锁完整版解读+同命途交流+解内耗技巧</p>
+            <p class="group-number" id="groupNumber">QQ群号：123456789</p>
+        </div>
+    </div>
+
+    <!-- 版权声明 -->
+    <div class="copyright">
+        命途基础设定来源：米哈游《崩坏：星穹铁道》，本测评模型及内容均为原创，非官方出品，内容仅供娱乐参考
+    </div>
+
+    <script>
+        // 1. 题目数据 - 你可以直接修改这里的题目和选项
+        const questions = [
+            // 模块一：主命途题目（6题）
+            {
+                id: 1,
+                title: "面对人生选择时，你更倾向于？",
+                options: [
+                    { text: "优先探索新的可能性，不想被限制", value: "开拓" },
+                    { text: "先思考这件事的意义，没意义就不想做", value: "虚无" },
+                    { text: "先确保安全稳定，避免风险", value: "存护" },
+                    { text: "锁定目标，不完成不罢休", value: "巡猎" },
+                    { text: "先分析逻辑，找最优解", value: "智识" },
+                    { text: "优先考虑他人感受，维持和谐", value: "同谐" },
+                    { text: "先照顾好自己和身边的人", value: "丰饶" }
+                ]
+            },
+            {
+                id: 2,
+                title: "当你感到内耗时，你会？",
+                options: [
+                    { text: "立刻找新事情转移注意力，探索新方向", value: "开拓" },
+                    { text: "躺平思考，质疑这件事的意义", value: "虚无" },
+                    { text: "先守住现有的节奏，不被打乱", value: "存护" },
+                    { text: "强迫自己完成目标，不允许摆烂", value: "巡猎" },
+                    { text: "理性分析内耗原因，找解决方法", value: "智识" },
+                    { text: "找朋友倾诉，寻求情感支持", value: "同谐" },
+                    { text: "先休息，照顾好自己的情绪", value: "丰饶" }
+                ]
+            },
+            {
+                id: 3,
+                title: "你更认同哪种人生态度？",
+                options: [
+                    { text: "人生就是要不断尝试新事物", value: "开拓" },
+                    { text: "人生的意义由自己定义，不必迎合他人", value: "虚无" },
+                    { text: "守护好自己在意的人和事最重要", value: "存护" },
+                    { text: "专注目标，全力以赴，不留遗憾", value: "巡猎" },
+                    { text: "不断学习，提升认知，看清本质", value: "智识" },
+                    { text: "与人和谐相处，互相成就", value: "同谐" },
+                    { text: "让自己和身边的人都过得舒服", value: "丰饶" }
+                ]
+            },
+            {
+                id: 4,
+                title: "职场中，你更在意？",
+                options: [
+                    { text: "是否有新的机会和挑战", value: "开拓" },
+                    { text: "工作是否有意义，是否符合自己的价值观", value: "虚无" },
+                    { text: "工作是否稳定，是否有安全感", value: "存护" },
+                    { text: "是否能完成目标，取得成绩", value: "巡猎" },
+                    { text: "是否能学到新知识，提升能力", value: "智识" },
+                    { text: "是否能和同事、领导和谐相处", value: "同谐" },
+                    { text: "是否能兼顾工作和生活，不委屈自己", value: "丰饶" }
+                ]
+            },
+            {
+                id: 5,
+                title: "面对他人的建议，你会？",
+                options: [
+                    { text: "先试试，说不定有新收获", value: "开拓" },
+                    { text: "先质疑这个建议的合理性，不想盲从", value: "虚无" },
+                    { text: "先考虑是否会影响自己的稳定", value: "存护" },
+                    { text: "如果符合目标，就立刻执行", value: "巡猎" },
+                    { text: "先分析建议的逻辑是否正确", value: "智识" },
+                    { text: "先考虑对方的感受，尽量接受", value: "同谐" },
+                    { text: "先考虑是否会让自己不舒服", value: "丰饶" }
+                ]
+            },
+            {
+                id: 6,
+                title: "你更害怕哪种状态？",
+                options: [
+                    { text: "一成不变，没有新的可能性", value: "开拓" },
+                    { text: "活成别人期望的样子，失去自我", value: "虚无" },
+                    { text: "失去自己在意的人和事，没有安全感", value: "存护" },
+                    { text: "目标失败，一事无成", value: "巡猎" },
+                    { text: "认知局限，看不清真相", value: "智识" },
+                    { text: "被孤立，和他人关系紧张", value: "同谐" },
+                    { text: "自己和身边的人过得不好", value: "丰饶" }
+                ]
+            },
+            // 模块二：副命途题目（6题）
+            {
+                id: 7,
+                title: "当你和他人产生分歧时，你会？",
+                options: [
+                    { text: "尝试从新的角度看问题，寻找新共识", value: "开拓" },
+                    { text: "觉得没必要争论，坚持自己的想法就好", value: "虚无" },
+                    { text: "先妥协，维持表面的和平", value: "存护" },
+                    { text: "坚持自己的观点，说服对方", value: "巡猎" },
+                    { text: "理性分析分歧的根源，找最优解决方案", value: "智识" },
+                    { text: "先倾听对方的想法，再沟通", value: "同谐" },
+                    { text: "先照顾对方的情绪，再解决问题", value: "丰饶" }
+                ]
+            },
+            {
+                id: 8,
+                title: "你更倾向于哪种休闲方式？",
+                options: [
+                    { text: "尝试新的事物，比如新的景点、新的爱好", value: "开拓" },
+                    { text: "一个人待着，做自己想做的事，不想被打扰", value: "虚无" },
+                    { text: "待在熟悉的地方，做熟悉的事", value: "存护" },
+                    { text: "做有明确目标的事，比如完成一个手工、看完一本书", value: "巡猎" },
+                    { text: "学习新的知识，比如看纪录片、看书", value: "智识" },
+                    { text: "和朋友一起聚会、聊天", value: "同谐" },
+                    { text: "做能让自己放松的事，比如睡觉、做饭", value: "丰饶" }
+                ]
+            },
+            {
+                id: 9,
+                title: "你对成功的定义是？",
+                options: [
+                    { text: "体验更多的人生可能性，不断成长", value: "开拓" },
+                    { text: "活成自己想要的样子，不被他人定义", value: "虚无" },
+                    { text: "守护好自己的家人和生活，平平安安", value: "存护" },
+                    { text: "实现自己的目标，取得世俗意义上的成功", value: "巡猎" },
+                    { text: "拥有丰富的知识和深刻的认知", value: "智识" },
+                    { text: "和他人建立良好的关系，被他人认可", value: "同谐" },
+                    { text: "自己和身边的人都过得幸福", value: "丰饶" }
+                ]
+            },
+            {
+                id: 10,
+                title: "当你完成一件事时，你会？",
+                options: [
+                    { text: "立刻找下一个目标，继续探索", value: "开拓" },
+                    { text: "觉得也就那样，没什么特别的成就感", value: "虚无" },
+                    { text: "先休息，维持现有的状态", value: "存护" },
+                    { text: "总结经验，为下一个目标做准备", value: "巡猎" },
+                    { text: "复盘过程，分析哪里可以做得更好", value: "智识" },
+                    { text: "和他人分享自己的成果", value: "同谐" },
+                    { text: "奖励自己，好好放松一下", value: "丰饶" }
+                ]
+            },
+            {
+                id: 11,
+                title: "你更在意自己的哪种特质？",
+                options: [
+                    { text: "好奇心和探索欲", value: "开拓" },
+                    { text: "独立思考和自我意识", value: "虚无" },
+                    { text: "责任感和安全感", value: "存护" },
+                    { text: "执行力和毅力", value: "巡猎" },
+                    { text: "理性和智慧", value: "智识" },
+                    { text: "共情能力和亲和力", value: "同谐" },
+                    { text: "包容和温暖", value: "丰饶" }
+                ]
+            },
+            {
+                id: 12,
+                title: "当你遇到困难时，你会？",
+                options: [
+                    { text: "尝试新的方法，换个思路解决", value: "开拓" },
+                    { text: "先逃避，等自己想清楚再解决", value: "虚无" },
+                    { text: "先守住自己的底线，再想办法", value: "存护" },
+                    { text: "迎难而上，不解决不放弃", value: "巡猎" },
+                    { text: "理性分析困难的本质，找解决方法", value: "智识" },
+                    { text: "寻求他人的帮助，一起解决", value: "同谐" },
+                    { text: "先照顾好自己的情绪，再解决问题", value: "丰饶" }
+                ]
+            }
+        ];
+
+        // 2. 命途解读数据 - 你可以直接修改这里的解读内容
+        const destinyInterpretations = {
+            "开拓": "你是天生的探索者，对世界充满好奇心，喜欢尝试新事物，内耗根源是找不到值得深耕的方向，适合在变化中寻找人生意义。",
+            "虚无": "你是清醒的自我定义者，拒绝被世俗规则绑架，人生意义由自己决定，内耗根源是把定义权交给了别人，适合做自己的人生编剧。",
+            "存护": "你是可靠的守护者，在意安全感和稳定，擅长守护自己在意的人和事，内耗根源是过度担忧风险，适合在稳定中寻找安全感。",
+            "巡猎": "你是坚定的目标执行者，一旦锁定目标就会全力以赴，内耗根源是被目标绑架，适合在专注中实现自我价值。",
+            "智识": "你是理性的思考者，喜欢探索事物的本质，擅长分析和解决问题，内耗根源是过度纠结逻辑完美，适合在学习中提升认知。",
+            "同谐": "你是温暖的联结者，在意他人感受，擅长维持和谐的关系，内耗根源是过度迎合他人，适合在共情中找到平衡。",
+            "丰饶": "你是包容的滋养者，擅长照顾自己和身边的人，内耗根源是过度付出，适合在爱自己的基础上滋养他人。"
+        };
+
+        // 3. 全局变量
+        let currentQuestionIndex = 0; // 当前题目索引
+        let module1Scores = { "开拓":0, "虚无":0, "存护":0, "巡猎":0, "智识":0, "同谐":0, "丰饶":0 }; // 模块一得分
+        let module2Scores = { "开拓":0, "虚无":0, "存护":0, "巡猎":0, "智识":0, "同谐":0, "丰饶":0 }; // 模块二得分
+        let selectedOptions = []; // 已选答案
+
+        // 4. 页面元素
+        const startPage = document.getElementById('startPage');
+        const quizPage = document.getElementById('quizPage');
+        const resultPage = document.getElementById('resultPage');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const questionTitle = document.getElementById('questionTitle');
+        const optionList = document.getElementById('optionList');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const destinyTags = document.getElementById('destinyTags');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultDesc = document.getElementById('resultDesc');
+        const groupQrcode = document.getElementById('groupQrcode');
+        const groupNumber = document.getElementById('groupNumber');
+
+        // 5. 开始测评
+        function startQuiz() {
+            startPage.classList.add('hidden');
+            quizPage.classList.remove('hidden');
+            showQuestion();
+        }
+
+        // 6. 显示当前题目
+        function showQuestion() {
+            const question = questions[currentQuestionIndex];
+            const isModule1 = currentQuestionIndex < 6; // 是否是模块一
+
+            // 更新进度
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressFill.style.width = progress + '%';
+            progressText.textContent = `${currentQuestionIndex + 1}/${questions.length}`;
+
+            // 更新题目
+            questionTitle.textContent = question.title;
+
+            // 更新选项
+            optionList.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionItem = document.createElement('div');
+                optionItem.className = 'option-item';
+                optionItem.textContent = option.text;
+                optionItem.dataset.value = option.value;
+
+                // 如果已选过，设置选中状态
+                if (selectedOptions[currentQuestionIndex]) {
+                    if (selectedOptions[currentQuestionIndex] === option.value) {
+                        optionItem.classList.add('selected');
+                    }
+                }
+
+                // 选项点击事件
+                optionItem.addEventListener('click', function() {
+                    // 移除其他选项的选中状态
+                    document.querySelectorAll('.option-item').forEach(item => {
+                        item.classList.remove('selected');
+                    });
+                    // 设置当前选项为选中状态
+                    this.classList.add('selected');
+                    // 保存选中答案
+                    selectedOptions[currentQuestionIndex] = this.dataset.value;
+                });
+
+                optionList.appendChild(optionItem);
+            });
+
+            // 更新按钮状态
+            prevBtn.classList.toggle('hidden', currentQuestionIndex === 0);
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.textContent = '查看结果';
+                nextBtn.classList.add('submit-btn');
+            } else {
+                nextBtn.textContent = '下一题';
+                nextBtn.classList.remove('submit-btn');
+            }
+        }
+
+        // 7. 上一题
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        // 8. 下一题/提交
+        function nextQuestion() {
+            // 检查是否已选答案
+            const selectedOption = document.querySelector('.option-item.selected');
+            if (!selectedOption) {
+                alert('请选择一个答案');
+                return;
+            }
+
+            // 保存得分
+            const selectedValue = selectedOption.dataset.value;
+            if (currentQuestionIndex < 6) {
+                module1Scores[selectedValue]++;
+            } else {
+                module2Scores[selectedValue]++;
+            }
+
+            // 下一题
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                // 提交测评
+                showResult();
+            }
+        }
+
+        // 9. 计算并显示结果
+        function showResult() {
+            // 1. 找到主命途（模块一最高得分）
+            const mainDestiny = getMaxDestiny(module1Scores);
+            // 2. 找到副命途（模块二排除主命途后最高得分）
+            const module2ScoresExcludeMain = {...module2Scores};
+            module2ScoresExcludeMain[mainDestiny] = -1; // 排除主命途
+            const subDestiny = getMaxDestiny(module2ScoresExcludeMain);
+            // 3. 判断是否是纯粹类型
+            const isPure = module2Scores[mainDestiny] >= getSecondMaxScore(module2Scores, mainDestiny) + 2;
+
+            // 4. 显示结果
+            quizPage.classList.add('hidden');
+            resultPage.classList.remove('hidden');
+
+            // 命途标签
+            destinyTags.innerHTML = '';
+            if (isPure) {
+                // 纯粹类型
+                const pureTag = document.createElement('div');
+                pureTag.className = `destiny-tag ${getDestinyClass(mainDestiny)}`;
+                pureTag.textContent = `纯粹·${getDestinyName(mainDestiny)}`;
+                destinyTags.appendChild(pureTag);
+                resultTitle.textContent = `纯粹·${getDestinyName(mainDestiny)}`;
+                resultDesc.textContent = destinyInterpretations[mainDestiny];
+            } else {
+                // 双命途类型
+                const mainTag = document.createElement('div');
+                mainTag.className = `destiny-tag ${getDestinyClass(mainDestiny)}`;
+                mainTag.textContent = `${getDestinyName(mainDestiny)}｜主命途`;
+                destinyTags.appendChild(mainTag);
+
+                const subTag = document.createElement('div');
+                subTag.className = `destiny-tag ${getDestinyClass(subDestiny)}`;
+                subTag.textContent = `${getDestinyName(subDestiny)}｜副命途`;
+                destinyTags.appendChild(subTag);
+
+                resultTitle.textContent = `${getDestinyName(mainDestiny)} + ${getDestinyName(subDestiny)}`;
+                resultDesc.textContent = `${destinyInterpretations[mainDestiny]}\n\n${destinyInterpretations[subDestiny]}`;
+            }
+        }
+
+        // 10. 获取最高得分的命途
+        function getMaxDestiny(scores) {
+            return Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+        }
+
+        // 11. 获取第二高得分（用于判断纯粹类型）
+        function getSecondMaxScore(scores, excludeDestiny) {
+            let max1 = 0;
+            let max2 = 0;
+            for (const destiny in scores) {
+                if (destiny === excludeDestiny) continue;
+                if (scores[destiny] > max1) {
+                    max2 = max1;
+                    max1 = scores[destiny];
+                } else if (scores[destiny] > max2) {
+                    max2 = scores[destiny];
+                }
+            }
+            return max2;
+        }
+
+        // 12. 获取命途的中文名称
+        function getDestinyName(destiny) {
+            const nameMap = {
+                "kaituozhan": "开拓",
+                "xuwu": "虚无",
+                "cunhu": "存护",
+                "xunlie": "巡猎",
+                "zhishi": "智识",
+                "tongxie": "同谐",
+                "fengrao": "丰饶"
+            };
+            // 如果是英文键，返回对应中文；否则直接返回
+            return nameMap[destiny] || destiny;
+        }
+
+        // 13. 获取命途的样式类名
+        function getDestinyClass(destiny) {
+            const classMap = {
+                "开拓": "kaituozhan",
+                "虚无": "xuwu",
+                "存护": "cunhu",
+                "巡猎": "xunlie",
+                "智识": "zhishi",
+                "同谐": "tongxie",
+                "丰饶": "fengrao"
+            };
+            // 如果是中文名称，返回对应类名；否则直接返回
+            return classMap[destiny] || destiny;
+        }
+
+        // 14. 初始化页面
+        window.onload = function() {
+            // 你可以在这里修改QQ群信息
+            // groupQrcode.innerHTML = '<img src="你的QQ群二维码链接" alt="QQ群二维码">';
+            // groupNumber.textContent = 'QQ群号：你的群号';
+        };
+    </script>
+</body>
+</html>
